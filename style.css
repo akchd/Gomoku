@@ -1,0 +1,901 @@
+/* ==========================================================================
+   OMOK: NEON to CLASSIC WOOD - PREMIUM DESIGN SYSTEM (style.css)
+   ========================================================================== */
+
+/* 1. Global Variables & Reset */
+:root {
+    /* Classic Wooden & Ink Palette */
+    --bg-gradient: radial-gradient(circle at 50% 50%, #2f2a24 0%, #151311 100%);
+    
+    /* Stone colors */
+    --stone-black-start: #555555;
+    --stone-black-mid: #1d1b1a;
+    --stone-black-end: #050505;
+    --stone-black-glow: rgba(0, 0, 0, 0.4);
+
+    --stone-white-start: #ffffff;
+    --stone-white-mid: #f5f4f0;
+    --stone-white-end: #d0ceca;
+    --stone-white-glow: rgba(255, 255, 255, 0.35);
+
+    /* Wooden Board Colors */
+    --wood-light: #eac596;
+    --wood-dark: #b68b58;
+    --wood-border: #6d4b29;
+    --wood-grid: rgba(61, 39, 19, 0.7); /* 기품 있는 짙은 먹색 성질의 선 */
+    
+    /* Gold highlight for active states and victory */
+    --color-gold: #d97706;
+    --color-gold-glow: rgba(217, 119, 6, 0.35);
+    
+    /* Glassmorphism for UI Panels */
+    --glass-bg: rgba(33, 29, 25, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-glow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    
+    /* System Colors */
+    --text-primary: #f8fafc;
+    --text-muted: #a7a29c;
+    --transition-smooth: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    --font-heading: 'Outfit', 'Inter', sans-serif;
+    --font-body: 'Inter', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+    font-family: var(--font-body);
+    background: var(--bg-gradient);
+    color: var(--text-primary);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* 2. Background Canvas & Effects */
+.bg-particles, .confetti-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.confetti-canvas {
+    z-index: 99;
+}
+
+.app-container {
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    max-height: 900px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+    padding: 20px;
+}
+
+/* 3. Reusable UI Components */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    box-shadow: var(--glass-glow);
+    padding: 40px;
+    transition: var(--transition-smooth);
+}
+
+/* Buttons */
+.btn {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: 0.1em;
+    padding: 16px 36px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--wood-light) 0%, var(--wood-dark) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #241405;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(182, 139, 88, 0.4);
+    filter: brightness(1.08);
+}
+
+.btn-primary:active {
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: rgba(220, 38, 38, 0.1);
+    border: 1px solid rgba(220, 38, 38, 0.3);
+    color: #fca5a5;
+    font-size: 0.95rem;
+    padding: 10px 24px;
+}
+
+.btn-danger:hover {
+    background: #dc2626;
+    color: #ffffff;
+    box-shadow: 0 0 15px rgba(220, 38, 38, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+    transform: scale(0);
+    transition: transform 0.5s ease-out;
+    pointer-events: none;
+}
+
+.btn-glow:hover::after {
+    transform: scale(1);
+}
+
+/* Icon Buttons */
+.btn-icon {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: var(--transition-smooth);
+}
+
+.btn-icon:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.08);
+    transform: scale(1.05);
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* 4. Scene Management */
+.scene {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.97) translateY(15px);
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scene.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: scale(1) translateY(0);
+    z-index: 10;
+}
+
+/* ==========================================================================
+   SCENE 1: INTRO SCENE
+   ========================================================================== */
+.intro-card {
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.logo-area {
+    margin-bottom: 8px;
+}
+
+.game-logo {
+    font-family: var(--font-heading);
+    font-size: 3.4rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    line-height: 1.1;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* 클래식 골드 타이틀 텍스트 피드백 */
+.neon-text-cyan {
+    color: var(--wood-light);
+    text-shadow: 0 0 10px rgba(234, 197, 150, 0.3);
+}
+
+.neon-text-rose {
+    color: #ffffff;
+    text-shadow: 0 2px 12px rgba(255, 255, 255, 0.4);
+}
+
+.subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+}
+
+.setup-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-align: left;
+}
+
+.section-title {
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    padding-left: 4px;
+}
+
+.difficulty-toggle {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 16px;
+    padding: 6px;
+    gap: 6px;
+}
+
+.diff-btn {
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 16px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-heading);
+    transition: var(--transition-smooth);
+}
+
+.diff-btn span:first-child {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.diff-desc {
+    font-size: 0.75rem;
+    opacity: 0.7;
+}
+
+/* Active State Diff Buttons (원목 및 클래식 테마 조화) */
+#diff-easy.active {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--wood-light);
+    border: 1px solid rgba(234, 197, 150, 0.25);
+    box-shadow: inset 0 0 10px rgba(234, 197, 150, 0.1);
+}
+
+#diff-normal.active {
+    background: rgba(255, 255, 255, 0.05);
+    color: #f59e0b; /* 따스한 오렌지/골드 */
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    box-shadow: inset 0 0 10px rgba(245, 158, 11, 0.1);
+}
+
+#diff-hard.active {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.action-area .btn {
+    width: 100%;
+}
+
+/* ==========================================================================
+   SCENE 2: GAME SCENE
+   ========================================================================== */
+.game-wrapper {
+    width: 100%;
+    max-width: 580px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.game-header {
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 18px;
+}
+
+.info-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.difficulty-badge {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.difficulty-badge.hard {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.difficulty-badge.normal {
+    border-color: rgba(245, 158, 11, 0.25);
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.06);
+}
+
+.difficulty-badge.easy {
+    border-color: rgba(234, 197, 150, 0.25);
+    color: var(--wood-light);
+    background: rgba(234, 197, 150, 0.06);
+}
+
+.timer {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--text-muted);
+    width: 48px;
+}
+
+/* Turn Indicator (턴 표시기) */
+.turn-indicator {
+    display: flex;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    border-radius: 12px;
+    padding: 4px;
+}
+
+.turn-slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    transition: var(--transition-smooth);
+    opacity: 0.35;
+}
+
+.turn-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.turn-slot.player-turn {
+    color: #050505;
+}
+
+.turn-slot.player-turn .turn-dot {
+    background: #000000;
+    box-shadow: 0 0 5px rgba(0,0,0,0.8), 0 0 1px #fff;
+}
+
+.turn-slot.cpu-turn {
+    color: #ffffff;
+}
+
+.turn-slot.cpu-turn .turn-dot {
+    background: #ffffff;
+    box-shadow: 0 0 5px rgba(255,255,255,0.8), 0 0 1px #000;
+}
+
+.turn-slot.active {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.turn-label {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    color: var(--text-primary);
+}
+
+/* ================== 클래식 원목 오목판 디자인 (WOODEN BOARD) ================== */
+.board-container {
+    padding: 20px;
+    border-radius: 24px;
+    position: relative;
+    /* 최고급 3D 원목 바둑판 재현 (텍스처 이미지 없이 정교한 멀티 그라데이션 기법 사용) */
+    background: 
+        linear-gradient(rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.05)),
+        repeating-linear-gradient(90deg, rgba(140, 100, 60, 0.08) 0px, rgba(140, 100, 60, 0.08) 2px, transparent 2px, transparent 40px),
+        linear-gradient(135deg, var(--wood-light) 0%, #d4a36a 50%, var(--wood-dark) 100%);
+    box-shadow: 
+        0 15px 35px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.25),
+        inset -2px -2px 5px rgba(0, 0, 0, 0.35);
+    border: 8px solid var(--wood-border);
+}
+
+.board-aspect-ratio {
+    width: 100%;
+    padding-top: 100%;
+    position: relative;
+}
+
+.board-grid {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(18, 1fr);
+    grid-template-rows: repeat(18, 1fr);
+}
+
+/* 십자선 교차선 격자가 있는 각각의 오목판 셀(Cell) */
+.board-cell {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    outline: none;
+}
+
+/* 음각 형태의 짙은 고동색(먹선) 바둑선 표현 */
+.board-cell::before,
+.board-cell::after {
+    content: '';
+    position: absolute;
+    background: var(--wood-grid);
+    pointer-events: none;
+    transition: background 0.2s ease;
+}
+
+/* 가로선 */
+.board-cell::before {
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    transform: translateY(-50%);
+}
+
+/* 세로선 */
+.board-cell::after {
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+}
+
+/* 외곽선 마감 */
+.board-cell[data-col="0"]::before { left: 50%; }
+.board-cell[data-col="17"]::before { right: 50%; }
+.board-cell[data-row="0"]::after { top: 50%; }
+.board-cell[data-row="17"]::after { bottom: 50%; }
+
+/* 전통 화점 (Star Point) 장식 */
+.board-cell.star-point::before {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(40, 20, 5, 0.85);
+    box-shadow: 0 1px 1px rgba(255,255,255,0.25);
+    z-index: 2;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+/* 마우스 호버 가이드 (클래식 유령 음각 돌) */
+.board-cell:hover::before,
+.board-cell:hover::after {
+    background: rgba(40, 20, 5, 1); /* 호버 시 격자선이 더 선명해짐 */
+}
+
+/* 음각 돌 프리뷰 */
+.ghost-stone {
+    width: 80%;
+    height: 80%;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px dashed rgba(40, 20, 5, 0.6);
+    pointer-events: none;
+    transform: scale(0.9);
+    transition: transform 0.2s ease;
+}
+
+/* ================== 3D 리얼 바둑돌 디자인 ================== */
+.stone {
+    position: absolute;
+    width: 86%;
+    height: 86%;
+    border-radius: 50%;
+    z-index: 5;
+    animation: dropStone 0.28s cubic-bezier(0.25, 0.8, 0.25, 1.15) forwards;
+}
+
+@keyframes dropStone {
+    0% {
+        transform: scale(1.4) translateY(-10px);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+/* 1. 3D 리얼 흑돌 (PLAYER) - 묵직하고 은은한 오닉스 광택 */
+.stone.player-stone {
+    background: radial-gradient(circle at 30% 30%, var(--stone-black-start) 0%, var(--stone-black-mid) 45%, var(--stone-black-end) 100%);
+    box-shadow: 
+        inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.25),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.8),
+        0 4px 8px rgba(0, 0, 0, 0.6),
+        0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* 2. 3D 리얼 백돌 (CPU) - 우아하고 고운 조개 조각 광택 */
+.stone.cpu-stone {
+    background: radial-gradient(circle at 30% 30%, var(--stone-white-start) 0%, var(--stone-white-mid) 40%, var(--stone-white-end) 90%, #b2afaa 100%);
+    box-shadow: 
+        inset 1px 1px 2px rgba(255, 255, 255, 1),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.15),
+        0 4px 8px rgba(0, 0, 0, 0.45),
+        0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+/* 마지막에 놓인 돌에 고전미가 흐르는 은은한 금빛 펄싱 링 효과 적용 */
+.stone.last-move::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    right: -3px;
+    bottom: -3px;
+    border-radius: 50%;
+    border: 2px solid var(--color-gold);
+    pointer-events: none;
+    z-index: 6;
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+@keyframes pulseGlow {
+    0% {
+        transform: scale(1.01);
+        opacity: 0.85;
+    }
+    50% {
+        transform: scale(1.13);
+        opacity: 0.15;
+    }
+    100% {
+        transform: scale(1.01);
+        opacity: 0.85;
+    }
+}
+
+/* ================== SVG 승리 선 레이어 ================== */
+.win-line-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+}
+
+#win-line {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: drawLine 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes drawLine {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* ================== CPU 생각 중 오버레이 ================== */
+.cpu-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(30, 25, 20, 0.35);
+    backdrop-filter: blur(2px);
+    border-radius: 12px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.cpu-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.cpu-spinner {
+    width: 44px;
+    height: 44px;
+    border: 3px solid rgba(182, 139, 88, 0.1);
+    border-radius: 50%;
+    border-top-color: var(--wood-light);
+    animation: spin 0.8s linear infinite;
+    box-shadow: 0 0 10px rgba(182, 139, 88, 0.2);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.cpu-thinking-text {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--wood-light);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* 게임 하단 제어 영역 */
+.game-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+}
+
+.stats-panel {
+    padding: 10px 24px;
+    border-radius: 12px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.stat-item {
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+}
+
+.stat-item strong {
+    color: var(--text-primary);
+    font-weight: 800;
+    margin-left: 4px;
+}
+
+/* ==========================================================================
+   SCENE 3: RESULT SCENE
+   ========================================================================== */
+.result-card {
+    width: 100%;
+    max-width: 520px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.result-header {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.result-trophy {
+    font-size: 3.5rem;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+}
+
+.result-title {
+    font-family: var(--font-heading);
+    font-size: 2.8rem;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+}
+
+/* 결과 승패 타이틀 테마 */
+.result-card.win .result-title {
+    color: var(--wood-light);
+    text-shadow: 0 2px 15px rgba(234, 197, 150, 0.25);
+}
+
+.result-card.loss .result-title {
+    color: #ef4444;
+    text-shadow: 0 2px 15px rgba(239, 68, 68, 0.25);
+}
+
+.result-card.draw .result-title {
+    color: var(--text-muted);
+    text-shadow: 0 2px 15px rgba(255, 255, 255, 0.15);
+}
+
+.result-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+/* 통계 그리드 */
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 18px;
+}
+
+.res-stat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.res-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.res-val {
+    font-family: var(--font-heading);
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.result-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 12px;
+}
+
+.result-actions .btn {
+    padding: 14px 20px;
+    font-size: 1rem;
+}
+
+/* 반응형 모바일 최적화 */
+@media (max-width: 600px) {
+    .app-container {
+        padding: 12px;
+    }
+    
+    .glass-card {
+        padding: 24px 16px;
+        border-radius: 18px;
+    }
+    
+    .game-logo {
+        font-size: 2.8rem;
+    }
+    
+    .btn {
+        padding: 12px 24px;
+        font-size: 0.95rem;
+    }
+    
+    .game-header {
+        padding: 12px;
+    }
+    
+    .board-container {
+        padding: 10px;
+        border-width: 5px;
+    }
+
+    .turn-slot {
+        padding: 4px 8px;
+    }
+    
+    .turn-label {
+        font-size: 0.7rem;
+    }
+    
+    .result-stats {
+        padding: 16px 8px;
+        gap: 8px;
+    }
+    
+    .res-val {
+        font-size: 1rem;
+    }
+    
+    .result-actions {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}

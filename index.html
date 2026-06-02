@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="사이버 네온 스타일의 10x10 오목 게임! 인공지능(쉬움/어려움)과의 1:1 두뇌 싸움에서 승리하고 화려한 사운드와 비주얼 효과를 경험해보세요.">
+    <title>OMOK: NEON - 10x10 사이버 오목 게임</title>
+    
+    <!-- Google Fonts: Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 파티클 효과를 위한 전체 화면 캔버스 -->
+    <canvas id="bg-particles" class="bg-particles"></canvas>
+    <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- ================= INTRO SCENE ================= -->
+        <main id="intro-scene" class="scene active">
+            <div class="glass-card intro-card">
+                <header class="logo-area">
+                    <h1 class="game-logo" id="main-title">
+                        OMOK<span class="neon-text-cyan">:</span><span class="neon-text-rose">NEON</span>
+                    </h1>
+                    <p class="subtitle">AI와 벌이는 짜릿한 10x10 사이버 두뇌 전쟁</p>
+                </header>
+
+                <section class="setup-section">
+                    <h2 class="section-title">난이도 선택</h2>
+                    <div class="difficulty-toggle" id="difficulty-selector">
+                        <button type="button" class="diff-btn active" id="diff-easy" data-difficulty="easy">
+                            <span>EASY</span>
+                            <span class="diff-desc">초보자용 훈련</span>
+                        </button>
+                        <button type="button" class="diff-btn" id="diff-normal" data-difficulty="normal">
+                            <span>NORMAL</span>
+                            <span class="diff-desc">중급자용 실전</span>
+                        </button>
+                        <button type="button" class="diff-btn" id="diff-hard" data-difficulty="hard">
+                            <span>HARD</span>
+                            <span class="diff-desc">프로급 AI 대결</span>
+                        </button>
+                    </div>
+                </section>
+
+                <footer class="action-area">
+                    <button type="button" id="btn-start" class="btn btn-primary btn-glow">
+                        GAME START
+                    </button>
+                </footer>
+            </div>
+        </main>
+
+        <!-- ================= GAME SCENE ================= -->
+        <main id="game-scene" class="scene">
+            <div class="game-wrapper">
+                <!-- 게임 상단 정보 바 -->
+                <header class="game-header glass-card">
+                    <div class="info-group">
+                        <div class="difficulty-badge" id="current-diff-badge">EASY</div>
+                        <div class="timer" id="game-timer">00:00</div>
+                    </div>
+                    
+                    <div class="turn-indicator" id="turn-indicator">
+                        <div class="turn-slot player-turn active" id="player-turn-slot">
+                            <span class="turn-dot cyan-glow"></span>
+                            <span class="turn-label">PLAYER</span>
+                        </div>
+                        <div class="turn-slot cpu-turn" id="cpu-turn-slot">
+                            <span class="turn-dot rose-glow"></span>
+                            <span class="turn-label">CPU</span>
+                        </div>
+                    </div>
+
+                    <div class="audio-control">
+                        <button type="button" id="btn-mute" class="btn-icon" aria-label="음소거 토글">
+                            <svg id="mute-icon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 10x10 오목 보드판 영역 -->
+                <section class="board-container glass-card">
+                    <div class="board-aspect-ratio">
+                        <div class="board-grid" id="omok-board">
+                            <!-- JS를 통해 10x10 격자 셀(Cell)과 교차선 노드가 동적 생성됩니다. -->
+                        </div>
+                        <!-- 승리 선 그리기 레이어 -->
+                        <svg class="win-line-svg" id="win-line-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+                            <line id="win-line" x1="0" y1="0" x2="0" y2="0" stroke="url(#line-grad)" stroke-width="2.5" stroke-linecap="round" />
+                            <defs>
+                                <linearGradient id="line-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#fbbf24" />
+                                    <stop offset="100%" stop-color="#d97706" />
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+
+                    <!-- CPU 생각 중 오버레이 -->
+                    <div class="cpu-overlay" id="cpu-thinking-overlay">
+                        <div class="cpu-spinner"></div>
+                        <p class="cpu-thinking-text">CPU가 수 읽는 중...</p>
+                    </div>
+                </section>
+
+                <!-- 게임 하단 메뉴 제어 -->
+                <footer class="game-footer">
+                    <div class="stats-panel glass-card">
+                        <span class="stat-item">TURN: <strong id="stat-turn">0</strong></span>
+                    </div>
+                    <button type="button" id="btn-surrender" class="btn btn-danger">
+                        기권하기
+                    </button>
+                </footer>
+            </div>
+        </main>
+
+        <!-- ================= RESULT SCENE ================= -->
+        <main id="result-scene" class="scene">
+            <div class="glass-card result-card">
+                <header class="result-header">
+                    <div class="result-trophy" id="result-trophy-icon">🏆</div>
+                    <h2 class="result-title" id="result-verdict">PLAYER WIN!</h2>
+                    <p class="result-subtitle" id="result-subtitle-text">축하합니다! 완벽한 승리입니다.</p>
+                </header>
+
+                <section class="result-stats glass-card">
+                    <div class="res-stat-box">
+                        <span class="res-label">소요 시간</span>
+                        <strong class="res-val" id="res-time">01:45</strong>
+                    </div>
+                    <div class="res-stat-box">
+                        <span class="res-label">총 착수 횟수</span>
+                        <strong class="res-val" id="res-turns">24회</strong>
+                    </div>
+                    <div class="res-stat-box">
+                        <span class="res-label">선택 난이도</span>
+                        <strong class="res-val" id="res-difficulty">HARD</strong>
+                    </div>
+                </section>
+
+                <footer class="result-actions">
+                    <button type="button" id="btn-replay" class="btn btn-primary btn-glow">
+                        PLAY AGAIN
+                    </button>
+                    <button type="button" id="btn-menu" class="btn btn-secondary">
+                        MAIN MENU
+                    </button>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts: 의존성 순서대로 로드 (더블클릭 실행 지원) -->
+    <script src="sound.js"></script>
+    <script src="gameEngine.js"></script>
+    <script src="ai.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
